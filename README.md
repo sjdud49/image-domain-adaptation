@@ -1,0 +1,71 @@
+# Image Domain Adaptation: MNIST → USPS
+
+> **Status:** implementation and synthetic end-to-end smoke test completed; full real-dataset experiment and student interpretation pending. AI-assisted educational research prototype.
+
+## Research question
+
+A classifier trained on handwritten digits from one dataset may fail on digits from another dataset. Can augmentation and feature covariance alignment reduce that domain gap without using target-domain training labels?
+
+## Methods
+
+| Method | Training data and objective |
+|---|---|
+| Source-only | MNIST labels, cross entropy |
+| Augmentation | Same MNIST split; affine and brightness/contrast augmentation |
+| Deep CORAL | Same MNIST split; cross entropy + covariance alignment with unlabeled USPS training images |
+
+The CORAL loss compares source and target feature covariance matrices:
+
+`L_C = ||C_s - C_t||_F^2 / (4 d^2)`, where d is the feature dimension and `C = (X - mean(X))^T (X - mean(X)) / (n-1)`.
+
+Total loss: `L = cross_entropy + lambda * L_C`. Both domains share encoder weights; target labels are never used in training or checkpoint selection.
+
+- MNIST: fixed 55,000 train / 5,000 validation split from official train set; official test held out.
+- USPS: official train set used only for images; official test set used only after model training.
+- Both datasets are resized to 28×28 grayscale and identically normalized.
+- Identical network initialization, source split, epochs, optimizer and batch size. Methods differ in augmentation or auxiliary alignment. CORAL accesses extra target images; this is not domain generalization.
+- Select checkpoints by source validation accuracy only. No target labels are used to tune the CORAL weight. Default lambda=100 is a preliminary fixed setting, not optimized or guaranteed.
+- Report source test accuracy, target test accuracy, source-target gap in percentage points, and test loss. Repeat across seeds.
+
+## Run
+
+[Open in Colab](https://colab.research.google.com/github/sjdud49/image-domain-adaptation/blob/main/experiment.ipynb)
+
+```bash
+pip install -r requirements.txt
+python -m unittest -v test_smoke
+python experiment.py --synthetic --epochs 1 --batch-size 8 --out results_smoke
+python experiment.py --epochs 10 --out results_seed42
+```
+
+GPU is optional and selected automatically. `--quick --epochs 1` uses small real subsets for a code check only. Use different output directories with seeds 43 and 44 for independent trials.
+
+## Outputs
+
+- `metrics.csv`: source/target accuracy, losses and gap
+- `history.csv`: source classification loss, CORAL loss and source validation metrics per epoch
+- `comparison.png`: source versus target test accuracy across methods
+- `config.json`: settings, dataset split sizes, device and PyTorch version
+- `*.pt`: learned model weights
+
+## Results and limitations
+
+Synthetic end-to-end run executed on 2026-12-28 with PyTorch 2.5.1+cpu. All three methods trained and generated outputs; synthetic augmentation uses the same input only to verify flow. Random inputs/labels are not a real accuracy result. **Full MNIST-USPS results are pending.** Report mean and standard deviation across seeds before drawing conclusions.
+
+Domain shift here is between two small digit datasets. CORAL aligns second-order global feature statistics, not class-conditional distributions; alignment can harm class separation (negative transfer). Source-only checkpoint selection may not identify the best target checkpoint. The default weight may need a principled unlabeled validation strategy. No results or paper novelty are claimed. The baseline is a small CNN, not a state-of-the-art method.
+
+## Study notes
+
+- Difference between source domain, target domain, domain adaptation, and domain generalization.
+- Why a high source accuracy does not imply high target accuracy.
+- Covariance: relation between feature dimensions, not the class label. CORAL uses the squared Frobenius norm of differences.
+- Why using target test labels in training or tuning is data leakage.
+- Complexity: computing covariance costs O(n d²) time and O(d²) storage per domain; classification also includes CNN forward/backward costs.
+
+Reference: Sun and Saenko, *Deep CORAL: Correlation Alignment for Deep Domain Adaptation* (2016), [arXiv:1607.01719](https://arxiv.org/abs/1607.01719). This repository is a small educational implementation of the loss, not the authors' original implementation or exact reproduction.
+
+Datasets: MNIST and USPS via torchvision. Data and model weights are not committed.
+
+**Contribution:** Initial code and documentation generated with AI assistance. Student full training, independent review and result interpretation remain pending.
+
+Korean walkthrough: [STUDY.md](STUDY.md). Three unit tests passed in the local PyTorch 2.5.1 CPU environment on 2026-12-28.
