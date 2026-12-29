@@ -1,6 +1,6 @@
 # Image Domain Adaptation: MNIST → USPS
 
-> **Status:** implementation, synthetic smoke test and real-data pilot completed; full real-dataset experiment and student interpretation pending. AI-assisted educational research prototype.
+> **Status:** full real-dataset experiment completed (seed 42); independent student interpretation and additional-seed replication pending. AI-assisted educational research prototype.
 
 ## Research question
 
@@ -50,6 +50,18 @@ GPU is optional and selected automatically. `--quick --epochs 1` uses small real
 
 ## Results and limitations
 
+### Full MNIST–USPS experiment (2026-12-30)
+
+AI-assisted Colab Tesla T4 run, 10 epochs per method, seed 42, 55,000 labeled source training and 7,291 unlabeled target training examples; 10,000 MNIST and 2,007 USPS held-out test examples.
+
+| Method | MNIST accuracy | USPS accuracy | Source-target gap |
+|---|---:|---:|---:|
+| Source-only | 99.13% | 75.44% | 23.69 pp |
+| Augmentation | 99.28% | 93.57% | 5.71 pp |
+| Deep CORAL | 99.24% | 79.37% | 19.87 pp |
+
+Compared with source-only, augmentation improved USPS accuracy by 18.14 percentage points; Deep CORAL improved it by 3.94 points. Augmentation was strongest in this single-seed experiment. See [full results, raw outputs and limitations](RESULTS_FULL.md).
+
 ### Real-data pilot (2026-12-30)
 
 AI-assisted Colab run (1,024 source training and 1,024 unlabeled target training examples, 256 test examples per domain, 1 epoch, seed 42, CPU).
@@ -60,9 +72,9 @@ AI-assisted Colab run (1,024 source training and 1,024 unlabeled target training
 | Augmentation | 32.42% | 32.42% | 0.00 pp |
 | Deep CORAL | 62.89% | 43.75% | 19.14 pp |
 
-CORAL did not improve target accuracy in this pilot. Augmentation's zero gap did not indicate successful adaptation, because both accuracies were low. See [pilot results, settings and reproducibility notes](RESULTS_PILOT.md). Full-dataset runs and independent student analysis are still pending.
+CORAL did not improve target accuracy in this pilot. Augmentation's zero gap did not indicate successful adaptation, because both accuracies were low. See [pilot results, settings and reproducibility notes](RESULTS_PILOT.md). The later full-data run is documented above; independent student analysis remains pending.
 
-Synthetic end-to-end run executed on 2026-12-28 with PyTorch 2.5.1+cpu. All three methods trained and generated outputs; synthetic augmentation uses the same input only to verify flow. Random inputs/labels are not a real accuracy result. **Full MNIST-USPS results are pending.** Report mean and standard deviation across seeds before drawing conclusions.
+Synthetic end-to-end run executed on 2026-12-28 with PyTorch 2.5.1+cpu. All three methods trained and generated outputs; synthetic augmentation uses the same input only to verify flow. Random inputs/labels are not a real accuracy result. The full MNIST–USPS results are documented above. Report mean and standard deviation across seeds before drawing conclusions.
 
 Domain shift here is between two small digit datasets. CORAL aligns second-order global feature statistics, not class-conditional distributions; alignment can harm class separation (negative transfer). Source-only checkpoint selection may not identify the best target checkpoint. The default weight may need a principled unlabeled validation strategy. No general performance claims or paper novelty are claimed. The baseline is a small CNN, not a state-of-the-art method.
 
@@ -78,6 +90,6 @@ Reference: Sun and Saenko, *Deep CORAL: Correlation Alignment for Deep Domain Ad
 
 Datasets: MNIST and USPS via torchvision. Data and model weights are not committed.
 
-**Contribution:** Initial code and documentation generated with AI assistance. Student full training, independent review and result interpretation remain pending.
+**Contribution:** Initial code and documentation generated with AI assistance. The full Colab training and documented results were AI-assisted; independent student review and interpretation remain pending.
 
 Korean walkthrough: [STUDY.md](STUDY.md). Three unit tests passed in the local PyTorch 2.5.1 CPU environment on 2026-12-28.
