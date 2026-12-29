@@ -1,6 +1,6 @@
 # Image Domain Adaptation: MNIST → USPS
 
-> **Status:** implementation and synthetic end-to-end smoke test completed; full real-dataset experiment and student interpretation pending. AI-assisted educational research prototype.
+> **Status:** implementation, synthetic smoke test and real-data pilot completed; full real-dataset experiment and student interpretation pending. AI-assisted educational research prototype.
 
 ## Research question
 
@@ -50,9 +50,21 @@ GPU is optional and selected automatically. `--quick --epochs 1` uses small real
 
 ## Results and limitations
 
+### Real-data pilot (2026-12-30)
+
+AI-assisted Colab run (1,024 source training and 1,024 unlabeled target training examples, 256 test examples per domain, 1 epoch, seed 42, CPU).
+
+| Method | MNIST accuracy | USPS accuracy | Source-target gap |
+|---|---:|---:|---:|
+| Source-only | 61.72% | 43.75% | 17.97 pp |
+| Augmentation | 32.42% | 32.42% | 0.00 pp |
+| Deep CORAL | 62.89% | 43.75% | 19.14 pp |
+
+CORAL did not improve target accuracy in this pilot. Augmentation's zero gap did not indicate successful adaptation, because both accuracies were low. See [pilot results, settings and reproducibility notes](RESULTS_PILOT.md). Full-dataset runs and independent student analysis are still pending.
+
 Synthetic end-to-end run executed on 2026-12-28 with PyTorch 2.5.1+cpu. All three methods trained and generated outputs; synthetic augmentation uses the same input only to verify flow. Random inputs/labels are not a real accuracy result. **Full MNIST-USPS results are pending.** Report mean and standard deviation across seeds before drawing conclusions.
 
-Domain shift here is between two small digit datasets. CORAL aligns second-order global feature statistics, not class-conditional distributions; alignment can harm class separation (negative transfer). Source-only checkpoint selection may not identify the best target checkpoint. The default weight may need a principled unlabeled validation strategy. No results or paper novelty are claimed. The baseline is a small CNN, not a state-of-the-art method.
+Domain shift here is between two small digit datasets. CORAL aligns second-order global feature statistics, not class-conditional distributions; alignment can harm class separation (negative transfer). Source-only checkpoint selection may not identify the best target checkpoint. The default weight may need a principled unlabeled validation strategy. No general performance claims or paper novelty are claimed. The baseline is a small CNN, not a state-of-the-art method.
 
 ## Study notes
 
