@@ -1,0 +1,18 @@
+{
+  "data": "data",
+  "out": "results_seed42",
+  "epochs": 10,
+  "batch_size": 64,
+  "lr": 0.001,
+  "coral_weight": 100.0,
+  "seed": 42,
+  "quick": false,
+  "synthetic": false,
+  "torch": "2.14.1+cu130",
+  "device": "cuda",
+  "source_train": 55000,
+  "source_validation": 5000,
+  "target_unlabeled_train": 7291,
+  "source_test": 10000,
+  "target_test": 2007
+}
