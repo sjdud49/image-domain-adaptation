@@ -19,3 +19,8 @@ AI-assisted Colab GPU (Tesla T4) execution on December 30, 2026 (KST), using 10 
 Recovered outputs: [metrics](results_seed42/metrics.csv), [history](results_seed42/history.csv), [config](results_seed42/config.json).
 
 AI-assisted code, execution and interpretation; independent student code review and analysis remain pending.
+
+
+## Reproduction note (2026-12-30)
+
+The raw archived CSV/JSON results above are unchanged. The revised Colab notebook pins the audited source snapshot `2138144d6cd3f96a7b015741b010b8de3a5590b5` (the exact original execution commit was not recovered), uses the recorded hyperparameters, captures active environment information, and writes to a separate output folder. The original torchvision version was not recovered; PyTorch 2.5.1/torchvision 0.20.1 pinned in requirements are for local smoke testing, not the reported full GPU run. No new full-data result is claimed.

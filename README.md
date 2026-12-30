@@ -35,10 +35,15 @@ Total loss: `L = cross_entropy + lambda * L_C`. Both domains share encoder weigh
 pip install -r requirements.txt
 python -m unittest -v test_smoke
 python experiment.py --synthetic --epochs 1 --batch-size 8 --out results_smoke
-python experiment.py --epochs 10 --out results_seed42
+python experiment.py --epochs 10 --batch-size 64 --lr 0.001 --coral-weight 100 --seed 42 --out results_repro_seed42
 ```
 
 GPU is optional and selected automatically. `--quick --epochs 1` uses small real subsets for a code check only. Use different output directories with seeds 43 and 44 for independent trials.
+
+
+### Re-run provenance
+
+The archived full-data result reports `torch 2.14.1+cu130` and a Tesla T4 training runtime; the exact torchvision version and original executable commit were not recovered. The updated notebook pins the audited source snapshot [`2138144`](https://github.com/sjdud49/image-domain-adaptation/commit/2138144d6cd3f96a7b015741b010b8de3a5590b5), records the active torch/torchvision/device and exact command in `run_environment.json`, and explicitly matches the archived experiment settings. It writes into `results_repro_seed42` so the archived `results_seed42` evidence stays unchanged. A re-run on another environment is a replication attempt rather than a guarantee of identical results. The revised notebook has not been run on the full datasets again as part of this documentation correction.
 
 ## Outputs
 
